@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <ostream>
 #include <stdexcept>
+#include <utility>
 
 template <typename T>
 class LinkedList {
@@ -17,8 +18,25 @@ private:
 
 public:
     LinkedList() = default;
-    LinkedList(const LinkedList&) = delete;
-    LinkedList& operator=(const LinkedList&) = delete;
+
+    LinkedList(const LinkedList& other) : LinkedList() {
+        const Node* current = other.head_;
+        while (current != nullptr) {
+            push_tail(current->data);
+            current = current->next;
+        }
+    }
+
+    LinkedList& operator=(const LinkedList& other) {
+        if (this == &other) {
+            return *this;
+        }
+        LinkedList copy(other);
+        std::swap(head_, copy.head_);
+        std::swap(tail_, copy.tail_);
+        std::swap(size_, copy.size_);
+        return *this;
+    }
 
     ~LinkedList() {
         clear();
