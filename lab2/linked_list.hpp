@@ -1,7 +1,9 @@
 #pragma once
 #include <cstddef>
 #include <ostream>
+#include <random>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 template <typename T>
@@ -56,6 +58,23 @@ private:
 
 public:
     LinkedList() = default;
+
+    LinkedList(std::size_t count, T low, T high,
+               std::mt19937::result_type seed = std::random_device{}()) : LinkedList() {
+        static_assert(std::is_arithmetic_v<T>, "Random generation requires a numeric type");
+        if (low > high) {
+            throw std::invalid_argument("Lower bound exceeds upper bound");
+        }
+
+        std::mt19937 engine(seed);
+        using distribution_type = std::conditional_t<std::is_floating_point_v<T>,
+            std::uniform_real_distribution<T>,
+            std::uniform_int_distribution<std::common_type_t<T, int>>>;
+        distribution_type distribution(low, high);
+        for (std::size_t i = 0; i < count; ++i) {
+            push_tail(static_cast<T>(distribution(engine)));
+        }
+    }
 
     LinkedList(const LinkedList& other) : LinkedList() {
         const Node* current = other.head_;
