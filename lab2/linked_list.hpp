@@ -1,6 +1,7 @@
 #pragma once
 #include <cstddef>
 #include <ostream>
+#include <stdexcept>
 
 template <typename T>
 class LinkedList {
@@ -52,14 +53,38 @@ public:
         ++size_;
     }
 
-    void clear() {
-        while (head_ != nullptr) {
-            Node* node = head_;
-            head_ = head_->next;
-            delete node;
+    void pop_head() {
+        if (empty()) {
+            throw std::out_of_range("Cannot remove an element from an empty list");
         }
-        tail_ = nullptr;
-        size_ = 0;
+        Node* node = head_;
+        head_ = head_->next;
+        delete node;
+        --size_;
+        if (empty()) {
+            tail_ = nullptr;
+        }
+    }
+
+    void pop_tail() {
+        if (size() <= 1) {
+            pop_head();
+            return;
+        }
+        Node* current = head_;
+        while (current->next != tail_) {
+            current = current->next;
+        }
+        delete tail_;
+        tail_ = current;
+        tail_->next = nullptr;
+        --size_;
+    }
+
+    void clear() {
+        while (!empty()) {
+            pop_head();
+        }
     }
 
     friend std::ostream& operator<<(std::ostream& os, const LinkedList& list) {
