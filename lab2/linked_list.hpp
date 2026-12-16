@@ -16,6 +16,20 @@ private:
     Node* tail_ = nullptr;
     std::size_t size_ = 0;
 
+    Node* node_at(std::size_t index) const {
+        if (index >= size()) {
+            throw std::out_of_range("Index is out of range");
+        }
+        if (index == size() - 1) {
+            return tail_;
+        }
+        Node* current = head_;
+        for (std::size_t i = 0; i < index; ++i) {
+            current = current->next;
+        }
+        return current;
+    }
+
 public:
     LinkedList() = default;
 
@@ -48,6 +62,14 @@ public:
 
     bool empty() const {
         return size() == 0;
+    }
+
+    T& operator[](std::size_t index) {
+        return node_at(index)->data;
+    }
+
+    const T& operator[](std::size_t index) const {
+        return node_at(index)->data;
     }
 
     void push_head(const T& value) {
