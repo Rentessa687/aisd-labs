@@ -30,6 +30,30 @@ private:
         return current;
     }
 
+    void insert_after(Node* previous, const LinkedList& other) {
+        if (other.empty()) {
+            return;
+        }
+        LinkedList copy(other);
+        if (previous == nullptr) {
+            copy.tail_->next = head_;
+            head_ = copy.head_;
+        }
+        else {
+            copy.tail_->next = previous->next;
+            previous->next = copy.head_;
+        }
+        if (copy.tail_->next == nullptr) {
+            tail_ = copy.tail_;
+        }
+        size_ += copy.size_;
+
+        // The inserted nodes now belong to this list.
+        copy.head_ = nullptr;
+        copy.tail_ = nullptr;
+        copy.size_ = 0;
+    }
+
 public:
     LinkedList() = default;
 
@@ -81,6 +105,10 @@ public:
         ++size_;
     }
 
+    void push_head(const LinkedList& other) {
+        insert_after(nullptr, other);
+    }
+
     void push_tail(const T& value) {
         Node* node = new Node{value};
         if (empty()) {
@@ -91,6 +119,10 @@ public:
         }
         tail_ = node;
         ++size_;
+    }
+
+    void push_tail(const LinkedList& other) {
+        insert_after(tail_, other);
     }
 
     void pop_head() {
