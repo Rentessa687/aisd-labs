@@ -1,5 +1,6 @@
 #pragma once
 #include <cstddef>
+#include <ostream>
 
 template <typename T>
 class LinkedList {
@@ -59,5 +60,19 @@ public:
         }
         tail_ = nullptr;
         size_ = 0;
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const LinkedList& list) {
+        os << "[";
+        const Node* current = list.head_;
+        while (current != nullptr) {
+            os << current->data;
+            if (current->next != nullptr) {
+                os << ", ";
+            }
+            current = current->next;
+        }
+        os << "]";
+        return os;
     }
 };
