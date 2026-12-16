@@ -194,6 +194,25 @@ public:
         }
     }
 
+    void erase(std::size_t index) {
+        if (index >= size()) {
+            throw std::out_of_range("Index is out of range");
+        }
+        if (index == 0) {
+            pop_head();
+            return;
+        }
+        if (index == size() - 1) {
+            pop_tail();
+            return;
+        }
+        Node* previous = node_at(index - 1);
+        Node* node = previous->next;
+        previous->next = node->next;
+        delete node;
+        --size_;
+    }
+
     void clear() {
         while (!empty()) {
             pop_head();
