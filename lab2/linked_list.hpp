@@ -153,6 +153,28 @@ public:
         --size_;
     }
 
+    void delete_node(T value) {
+        while (head_ != nullptr && head_->data == value) {
+            pop_head();
+        }
+
+        Node* current = head_;
+        while (current != nullptr && current->next != nullptr) {
+            Node* next = current->next;
+            if (next->data == value) {
+                current->next = next->next;
+                if (next == tail_) {
+                    tail_ = current;
+                }
+                delete next;
+                --size_;
+            }
+            else {
+                current = next;
+            }
+        }
+    }
+
     void clear() {
         while (!empty()) {
             pop_head();
