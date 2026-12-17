@@ -59,3 +59,20 @@ stats shell_sort(std::vector<int>& values) {
     }
     return result;
 }
+
+// The run includes start and ends just before the returned index.
+[[maybe_unused]] static std::size_t find_run_end(const std::vector<int>& values, std::size_t start, stats& result) {
+    if (start >= values.size()) {
+        return values.size();
+    }
+
+    std::size_t end = start + 1;
+    while (end < values.size()) {
+        ++result.comparison_count;
+        if (values[end] < values[end - 1]) {
+            break;
+        }
+        ++end;
+    }
+    return end;
+}
