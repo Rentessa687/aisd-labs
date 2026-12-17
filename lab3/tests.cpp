@@ -5,8 +5,6 @@
 #include <cassert>
 #include <iostream>
 
-using SortFunction = stats (*)(std::vector<int>&);
-
 void check_sort(SortFunction sort, std::vector<int> values, const std::vector<int>& expected) {
     sort(values);
     assert(values == expected);
