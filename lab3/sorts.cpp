@@ -76,3 +76,38 @@ stats shell_sort(std::vector<int>& values) {
     }
     return end;
 }
+
+[[maybe_unused]] static void merge_runs(const std::vector<int>& values, std::vector<int>& buffer,
+                                        std::size_t start, std::size_t middle, std::size_t end,
+                                        stats& result) {
+    std::size_t left = start;
+    std::size_t right = middle;
+    std::size_t write = start;
+
+    while (left < middle && right < end) {
+        ++result.comparison_count;
+        if (values[left] <= values[right]) {
+            buffer[write] = values[left];
+            ++left;
+        }
+        else {
+            buffer[write] = values[right];
+            ++right;
+        }
+        ++write;
+        ++result.copy_count;
+    }
+
+    while (left < middle) {
+        buffer[write] = values[left];
+        ++left;
+        ++write;
+        ++result.copy_count;
+    }
+    while (right < end) {
+        buffer[write] = values[right];
+        ++right;
+        ++write;
+        ++result.copy_count;
+    }
+}
