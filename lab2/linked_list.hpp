@@ -57,6 +57,32 @@ private:
     }
 
 public:
+    class Iterator {
+    private:
+        Node* current_;
+
+        friend class LinkedList;
+        explicit Iterator(Node* node) : current_(node) {}
+
+    public:
+        T& operator*() const {
+            return current_->data;
+        }
+
+        Iterator& operator++() {
+            current_ = current_->next;
+            return *this;
+        }
+
+        bool operator==(const Iterator& other) const {
+            return current_ == other.current_;
+        }
+
+        bool operator!=(const Iterator& other) const {
+            return !(*this == other);
+        }
+    };
+
     LinkedList() = default;
 
     LinkedList(std::size_t count, T low, T high,
@@ -105,6 +131,14 @@ public:
 
     bool empty() const {
         return size() == 0;
+    }
+
+    Iterator begin() {
+        return Iterator(head_);
+    }
+
+    Iterator end() {
+        return Iterator(nullptr);
     }
 
     T& operator[](std::size_t index) {
