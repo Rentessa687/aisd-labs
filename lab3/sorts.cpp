@@ -61,7 +61,7 @@ stats shell_sort(std::vector<int>& values) {
 }
 
 // The run includes start and ends just before the returned index.
-[[maybe_unused]] static std::size_t find_run_end(const std::vector<int>& values, std::size_t start, stats& result) {
+static std::size_t find_run_end(const std::vector<int>& values, std::size_t start, stats& result) {
     if (start >= values.size()) {
         return values.size();
     }
@@ -77,9 +77,8 @@ stats shell_sort(std::vector<int>& values) {
     return end;
 }
 
-[[maybe_unused]] static void merge_runs(const std::vector<int>& values, std::vector<int>& buffer,
-                                        std::size_t start, std::size_t middle, std::size_t end,
-                                        stats& result) {
+static void merge_runs(const std::vector<int>& values, std::vector<int>& buffer,
+                       std::size_t start, std::size_t middle, std::size_t end, stats& result) {
     std::size_t left = start;
     std::size_t right = middle;
     std::size_t write = start;
@@ -110,4 +109,30 @@ stats shell_sort(std::vector<int>& values) {
         ++write;
         ++result.copy_count;
     }
+}
+
+stats natural_merge_sort(std::vector<int>& values) {
+    stats result;
+    if (values.size() < 2) {
+        return result;
+    }
+
+    std::vector<int> buffer(values.size());
+    std::size_t output_runs;
+    do {
+        output_runs = 0;
+        std::size_t start = 0;
+        while (start < values.size()) {
+            std::size_t middle = find_run_end(values, start, result);
+            if (start == 0 && middle == values.size()) {
+                return result;
+            }
+            std::size_t end = find_run_end(values, middle, result);
+            merge_runs(values, buffer, start, middle, end, result);
+            ++output_runs;
+            start = end;
+        }
+        values.swap(buffer);
+    } while (output_runs > 1);
+    return result;
 }
