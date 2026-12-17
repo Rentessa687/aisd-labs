@@ -1,9 +1,12 @@
 #include "sorts.hpp"
 #include <cstddef>
+#include <filesystem>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <random>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -67,7 +70,7 @@ struct Experiment {
     stats total;
 };
 
-void run_experiment(std::size_t size, std::mt19937& engine) {
+void run_experiment(std::size_t size, std::mt19937& engine, std::ostream& csv) {
     const std::size_t trials = 100;
     Experiment experiments[] = {
         {"Selection sort", selection_sort, {}},
@@ -90,29 +93,64 @@ void run_experiment(std::size_t size, std::mt19937& engine) {
         auto reverse = generate_reverse_array(size);
         stats ordered = experiment.sort(sorted);
         stats reversed = experiment.sort(reverse);
+        double average_comparisons = static_cast<double>(experiment.total.comparison_count) / trials;
+        double average_copies = static_cast<double>(experiment.total.copy_count) / trials;
 
         std::cout << experiment.name << "\n";
-        std::cout << "Random:  " << static_cast<double>(experiment.total.comparison_count) / trials
-                  << ", " << static_cast<double>(experiment.total.copy_count) / trials << "\n";
+        std::cout << "Random:  " << average_comparisons << ", " << average_copies << "\n";
         std::cout << "Sorted:  " << ordered.comparison_count << ", " << ordered.copy_count << "\n";
         std::cout << "Reverse: " << reversed.comparison_count << ", " << reversed.copy_count << "\n";
+
+        csv << size << ',' << experiment.name << ",Random,"
+            << average_comparisons << ',' << average_copies << '\n';
+        csv << size << ',' << experiment.name << ",Sorted,"
+            << ordered.comparison_count << ',' << ordered.copy_count << '\n';
+        csv << size << ',' << experiment.name << ",Reverse,"
+            << reversed.comparison_count << ',' << reversed.copy_count << '\n';
     }
 }
 
-void run_experiments(std::mt19937& engine) {
+bool run_experiments(std::mt19937& engine) {
     const std::size_t sizes[] = {1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 25000, 50000};
+    std::error_code error;
+    std::filesystem::create_directories("build", error);
+    if (error) {
+        std::cerr << "Cannot create build directory: " << error.message() << '\n';
+        return false;
+    }
+
+    const char* path = "build/lab3_experiments.csv";
+    const char* temporary_path = "build/lab3_experiments.csv.tmp";
+    std::ofstream csv(temporary_path);
+    if (!csv) {
+        std::cerr << "Cannot open " << temporary_path << " for writing.\n";
+        return false;
+    }
+    csv << "size,algorithm,input_type,comparison_count,copy_count\n";
+    csv << std::fixed << std::setprecision(2);
     std::cout << std::fixed << std::setprecision(2);
     for (std::size_t size : sizes) {
         std::cout << "\n=== Size " << size << " (comparisons, copies) ===\n" << std::flush;
-        run_experiment(size, engine);
+        run_experiment(size, engine, csv);
     }
+    csv.close();
+    if (!csv) {
+        std::cerr << "Cannot write results to " << temporary_path << '\n';
+        return false;
+    }
+    std::filesystem::rename(temporary_path, path, error);
+    if (error) {
+        std::cerr << "Cannot save results: " << error.message() << '\n';
+        return false;
+    }
+    std::cout << "Results saved to " << path << '\n';
+    return true;
 }
 
 int main(int argc, char* argv[]) {
     std::mt19937 engine(42);
     if (argc == 2 && std::string_view(argv[1]) == "--experiments") {
-        run_experiments(engine);
-        return 0;
+        return run_experiments(engine) ? 0 : 1;
     }
     if (argc != 1) {
         std::cout << "Usage: lab3 [--experiments]\n";
