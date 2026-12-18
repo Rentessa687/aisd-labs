@@ -206,7 +206,7 @@ public:
         --size_;
     }
 
-    void delete_node(T value) {
+    void delete_node(const T& value) {
         while (head_ != nullptr && head_->data == value) {
             pop_head();
         }
